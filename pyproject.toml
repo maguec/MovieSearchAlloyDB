@@ -1,0 +1,11 @@
+[project]
+name = "moviesearch"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "alive-progress>=3.3.0",
+    "google-cloud-aiplatform>=1.121.0",
+    "langchain-google-vertexai>=3.0.0",
+]
