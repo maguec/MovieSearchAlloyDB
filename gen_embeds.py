@@ -1,6 +1,13 @@
+##########################################################
+## Don't Use
+##########################################################
+
 from google import genai
 from google.genai import types
 import os, sys, json
+
+print("No longer needed")
+sys.exit()
 
 EMBED_MODEL = "text-embedding-004"
 
