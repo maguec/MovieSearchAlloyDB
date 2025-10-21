@@ -7,13 +7,11 @@ with open("data/summaries.jsonl", "w") as outfile:
 
         for summary in summaries:
             l = {
-                "instance": {
-                    # remove any carriage returns
-                    "content": summary["summary"].replace("\n", " ").replace("\r", ""),
-                    "imdb_id": summary["imdb_id"],
-                }
+                # remove any carriage returns
+                "content": summary["summary"].replace("\n", " ").replace("\r", ""),
+                "imdb_id": summary["imdb_id"],
             }
-            if l["instance"]["content"] == "":
+            if l["content"] == "":
                 continue
             json.dump(l, outfile)
             outfile.write("\n")
