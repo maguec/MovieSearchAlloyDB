@@ -8,4 +8,7 @@ dependencies = [
     "alive-progress>=3.3.0",
     "google-cloud-aiplatform>=1.121.0",
     "langchain-google-vertexai>=3.0.0",
+    "pgvector>=0.4.1",
+    "psycopg>=3.2.11",
+    "sqlalchemy>=2.0.44",
 ]
