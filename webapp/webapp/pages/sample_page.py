@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import KW_ONLY, field
+from re import search
 import typing as t
 from os import getenv
 from sqlalchemy import (
@@ -17,38 +18,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 import rio
 
 from .. import components as comps
-
-Base = declarative_base()
-
-
-def get_db_engine():
-
-    PGUSER = getenv("PGUSER", "postgres")
-    PGPASSWORD = getenv("PGPASSWORD", "vectorVICTOR")
-    PGHOST = getenv("PGHOST", "localhost")
-    PGPORT = getenv("PGPORT", "5432")
-    PGDB = getenv("PGDB", "movies")
-
-    engine = create_engine(
-        "postgresql+psycopg://{}:{}@{}:{}/{}".format(
-            PGUSER, PGPASSWORD, PGHOST, PGPORT, PGDB
-        )
-    )
-    Base.metadata.create_all(engine)
-    return engine
-
-
-class Movie(Base):
-    __tablename__ = "movies"
-    id = mapped_column(String, primary_key=True)
-    title = mapped_column(String)
-    genres = mapped_column(ARRAY(String))
-    year = mapped_column(Integer)
-    runtime = mapped_column(Integer)
-    votes = mapped_column(Integer)
-    average_rating = mapped_column(DECIMAL(precision=3, scale=2))
-    embedding = mapped_column(Vector(768))
-    synopsis = mapped_column(Text)
+from .. import persistence
 
 
 @rio.page(
@@ -60,24 +30,34 @@ class MovieSearchPage(rio.Component):
     This is our top page
     """
 
-    movies: list[Movie] = []
-    session: Session
+    movies: list[persistence.Movie] = []
+    search_term: str = ""
 
-    def __init__(self) -> None:
-        super().__init__()
-        session = Session(get_db_engine())
-        print(type(session))
-
-    def getdata(self):
-        print(self.session)
-        data = {"Title": [], "Average Rating": [], "Year": [], "Genre": []}
-        return data
+    def getdata(self, search_term):
+        pers = persistence.Persistence()
+        data = {"Title": [], "Year": [], "Average Rating": [], "Votes": [], "Genre": []}
+        if search_term == "":
+            return data
+        else:
+            movies = pers.find_movie(search_term)
+            for movie in movies:
+                data["Title"].append(movie[1])
+                data["Average Rating"].append(movie[2])
+                data["Year"].append(movie[4])
+                data["Votes"].append(movie[3])
+                data["Genre"].append(",".join(movie[5]))
+            return data
 
     def build(self) -> rio.Component:
-        table = rio.Table(self.getdata())
+        table = rio.Table(self.getdata(self.search_term))
         return rio.Column(
             rio.Text("Movie Search", style="heading2"),
             rio.Text("Search for movies based on the plot"),
+            rio.TextInput(
+                label="Search Term",
+                text=self.search_term,
+                on_confirm=lambda event: setattr(self, "search_term", event.text),
+            ),
             table,
             spacing=2,
             margin=0,
