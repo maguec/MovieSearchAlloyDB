@@ -4,7 +4,6 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     create_engine,
     insert,
-    select,
     text,
     Integer,
     String,
@@ -20,6 +19,7 @@ PGPASSWORD = getenv("PGPASSWORD", "vectorVICTOR")
 PGHOST = getenv("PGHOST", "localhost")
 PGPORT = getenv("PGPORT", "5432")
 PGDB = getenv("PGDB", "movies")
+BATCH_SIZE = 500
 
 engine = create_engine(
     "postgresql+psycopg://{}:{}@{}:{}/{}".format(
@@ -28,6 +28,8 @@ engine = create_engine(
 )
 with engine.connect() as conn:
     conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+    conn.execute(text("CREATE EXTENSION IF NOT EXISTS google_ml_integration"))
+    conn.execute(text("GRANT EXECUTE ON FUNCTION google_ml.embedding TO postgres"))
     conn.commit()
 
 Base = declarative_base()
@@ -38,10 +40,12 @@ class Movie(Base):
     id = mapped_column(String, primary_key=True)
     title = mapped_column(String)
     genres = mapped_column(ARRAY(String))
-    startYear = mapped_column(Integer)
-    runtimeMinutes = mapped_column(Integer)
-    numVotes = mapped_column(Integer)
-    averageRating = mapped_column(DECIMAL(precision=3, scale=2))
+    year = mapped_column(Integer)
+    runtime = mapped_column(Integer)
+    votes = mapped_column(Integer)
+    average_rating = mapped_column(DECIMAL(precision=3, scale=2))
+    embedding = mapped_column(Vector(768))
+    synopsis = mapped_column(Text)
 
 
 Base.metadata.drop_all(engine)
@@ -70,13 +74,15 @@ with alive_bar(len(data)) as bar:
                 id=r["instance"]["imdb_id"],
                 title=r["instance"]["title"],
                 year=y,
-                runtimeMinutes=m,
+                runtime=m,
                 genres=r["instance"]["genres"],
-                numVotes=r["instance"]["numVotes"],
-                averageRating=r["instance"]["averageRating"],
+                votes=r["instance"]["numVotes"],
+                average_rating=r["instance"]["averageRating"],
+                embedding=r["predictions"][0]["embeddings"]["values"],
+                synopsis=r["instance"]["content"],
             ),
         )
-        if batch > 0 and batch % 100 == 0:
+        if batch > 0 and batch % BATCH_SIZE == 0:
             session.commit()
         bar()
         batch += 1
