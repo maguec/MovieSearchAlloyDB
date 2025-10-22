@@ -2,6 +2,6 @@
 data/*.json
 data/*.jsonl
 data/*.tsv
-webapp/webapp/__pycache__/
-webapp/webapp/components/__pycache__/
-webapp/webapp/pages/__pycache__/
+webapp/webapp/__pycache__/*.pyc
+webapp/webapp/components/__pycache__/*.pyc
+webapp/webapp/pages/__pycache__/*.pyc
