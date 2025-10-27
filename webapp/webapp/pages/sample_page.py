@@ -49,7 +49,9 @@ class MovieSearchPage(rio.Component):
             return data
 
     def build(self) -> rio.Component:
-        table = rio.Table(self.getdata(self.search_term))
+        table = rio.Table(
+            self.getdata(self.search_term),
+        )
         return rio.Column(
             rio.Text("Movie Search", style="heading2"),
             rio.Text("Search for movies based on the plot"),
