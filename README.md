@@ -45,7 +45,8 @@ uv run data_loader.py
 
 
 ```bash
-uv run main.py
+cd webapp
+uv run rio run
 ```
 
 
