@@ -41,7 +41,7 @@ class MovieSearchPage(rio.Component):
         else:
             movies = pers.find_movie(search_term)
             for movie in movies:
-                data["Title"].append(movie[1])
+                data["Title"].append(movie[1]),
                 data["Average Rating"].append(movie[2])
                 data["Year"].append(movie[4])
                 data["Votes"].append(movie[3])
