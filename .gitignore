@@ -1,3 +1,8 @@
 .env
 data/*.json
 data/*.jsonl
+data/*.tsv
+data/*.xz
+webapp/webapp/__pycache__/*.pyc
+webapp/webapp/components/__pycache__/*.pyc
+webapp/webapp/pages/__pycache__/*.pyc
